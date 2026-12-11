@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="BlackJack/BlackJack.vcxproj" />
+  <Project Path="BlackJack/BlackJack.vcxproj" Id="b8a951ad-95a4-43f5-a51c-a0798729b4ed" />
 </Solution>
