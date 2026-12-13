@@ -26,7 +26,14 @@ void run()
 	int valore = rand() % 13;
 	int punteggio = 0;
 
-	punteggio += valore;
+	if (valore != 10 && valore != 11 && valore != 12)
+	{
+		punteggio += valore;
+	}
+	if (valore == 10 || valore == 11 || valore == 12)
+	{
+		punteggio += 10;
+	}
 	
 	caricaCopertina();
 	caricaCarte();
@@ -41,8 +48,14 @@ void run()
 		{
 			seme = rand() % 4;
 			valore = rand() % 13;
-			punteggio += valore;
-
+			if (valore != 10 && valore != 11 && valore != 12)
+			{
+				punteggio += valore;
+			}
+			if (valore == 10 || valore == 11 || valore == 12)
+			{
+				punteggio += 10;
+			}
 			DrawImage((IMM2D_WIDTH / 2) - 25, IMM2D_HEIGHT / 2, carte[indiceCarta(seme, valore)]);
 			DrawRectangle(50, 50, 50, 50, Black);
 			DrawString(50, 50, disegnaContatore(punteggio+1).c_str(), "Comic Sans MS", 24, White);
@@ -118,4 +131,3 @@ bool gestisciClick(int xCopertina, int yCopertina, int seme, int valore)
 	return false;
 }
 
-//DrawImage((IMM2D_WIDTH / 2) - 25, IMM2D_HEIGHT / 2, carte[indiceCarta(seme, valore)]);
