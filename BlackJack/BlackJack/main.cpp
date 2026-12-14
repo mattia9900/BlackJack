@@ -44,23 +44,30 @@ void run()
 
 	while (true)
 	{
-		if (gestisciClick(IMM2D_WIDTH - 150, IMM2D_HEIGHT / 2 - 75, seme, valore))
+		if (punteggio <= 21)
 		{
-			seme = rand() % 4;
-			valore = rand() % 13;
-			if (valore < 9)
+			if (gestisciClick(IMM2D_WIDTH - 150, IMM2D_HEIGHT / 2 - 75, seme, valore))
 			{
-				punteggio += valore + 1;
+				seme = rand() % 4;
+				valore = rand() % 13;
+				if (valore < 9)
+				{
+					punteggio += valore + 1;
+				}
+				else
+				{
+					punteggio += 10;
+				}
+				DrawImage((IMM2D_WIDTH / 2) - 25, IMM2D_HEIGHT / 2, carte[indiceCarta(seme, valore)]);
+				DrawRectangle(50, 50, 50, 50, Black);
+				DrawString(50, 50, disegnaContatore(punteggio).c_str(), "Comic Sans MS", 24, White);
 			}
-			else
-			{
-				punteggio += 10;
-			}
-			DrawImage((IMM2D_WIDTH / 2) - 25, IMM2D_HEIGHT / 2, carte[indiceCarta(seme, valore)]);
-			DrawRectangle(50, 50, 50, 50, Black);
-			DrawString(50, 50, disegnaContatore(punteggio).c_str(), "Comic Sans MS", 24, White);
+			Wait(33);
 		}
-		Wait(33);
+		else
+		{
+			DrawString(45, 100, "Hai perso!", "Comic Sans MS", 10, White);
+		}
 	}
 	
 }
