@@ -1,6 +1,7 @@
 #define IMM2D_IMPLEMENTATION
-#define IMM2D_WIDTH 500
-#define IMM2D_HEIGHT 350
+#define IMM2D_WIDTH 1500
+#define IMM2D_HEIGHT 1050
+#define IMM2D_SCALE 1
 #include "immediate2d (1).h"
 #include <iostream>
 #include <string>
@@ -17,6 +18,7 @@ void caricaCopertina();
 int indiceCarta(int seme, int valore);
 string disegnaContatore(int valore);
 bool gestisciClick(int xCopertina, int yCopertina, int seme, int valore);
+int gestioneAsso(int punteggio, int valore);
 
 void run()
 {
@@ -25,7 +27,13 @@ void run()
 	int seme = rand() % 4;
 	int valore = rand() % 13;
 	int punteggio = 0;
+	int valoreAsso = 0;
 
+	if (valore == 0)
+	{
+		valoreAsso = 11;
+		punteggio += valoreAsso;
+	}
 	if (valore < 9)
 	{
 		punteggio += valore + 1;
@@ -39,17 +47,24 @@ void run()
 	caricaCarte();
 	
 	DrawString(50, 50, disegnaContatore(punteggio).c_str(), "Comic Sans MS", 24, White);
-	DrawImage(IMM2D_WIDTH-150, IMM2D_HEIGHT/2-75, copertina);
+	DrawImage(IMM2D_WIDTH-250, IMM2D_HEIGHT/2-75, copertina);
 	DrawImage((IMM2D_WIDTH/2)-75, IMM2D_HEIGHT/2, carte[indiceCarta(seme, valore)]);
 
 	while (true)
 	{
 		if (punteggio <= 21)
 		{
-			if (gestisciClick(IMM2D_WIDTH - 150, IMM2D_HEIGHT / 2 - 75, seme, valore))
+			if (gestisciClick(IMM2D_WIDTH - 250, IMM2D_HEIGHT / 2 - 75, seme, valore))
 			{
 				seme = rand() % 4;
 				valore = rand() % 13;
+
+				if (valore == 0)
+				{
+					valoreAsso = gestioneAsso(punteggio, valore);
+					punteggio += valoreAsso;
+				}
+
 				if (valore < 9)
 				{
 					punteggio += valore + 1;
@@ -93,7 +108,7 @@ void caricaCarte()
 
 void caricaCopertina()
 {
-	string nome = "carte/copertina.jpg";
+	string nome = "carte/copertina.png";
 	copertina=LoadImage(nome.c_str());
 }
 
@@ -136,5 +151,20 @@ bool gestisciClick(int xCopertina, int yCopertina, int seme, int valore)
 	}
 	premutoPrima = premutoAdesso;
 	return false;
+}
+
+int gestioneAsso(int punteggio, int valore)
+{
+	int valoreAsso = 0;
+
+	if (valore == 0)
+	{
+		if (valore + punteggio <= 21)
+		{
+			valoreAsso == 11;
+		}
+	}
+
+	return valoreAsso;
 }
 
