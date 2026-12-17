@@ -16,6 +16,6 @@ Attualmente sono implementate le seguenti funzionalità di base:
 
 - [ ] Gestione completa del turno del banco (dealer)
 - [ ] Azione di *Stand* (stare), *Double Down* o *Split*
-- [ ] Gestione dell'Asso (valore 1 o 11) e *Blackjack* naturale
+- [ ] *Blackjack* naturale
 - [ ] Schermata di fine partita / reset rapido del round
 - [ ] Gestione fiches e scommesse
