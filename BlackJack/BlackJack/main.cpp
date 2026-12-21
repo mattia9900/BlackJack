@@ -13,6 +13,9 @@ Image carte[52];
 Image copertina;
 Image pulsanti;
 bool premutoPrima = false;
+int semiGiocatore[2];  // 0=prima carta & 1=seconda carta
+int valoriGiocatore[2]; //0=valore prima carta & 1=valore seconda carta
+int numeroCarte = 2;
 
 void nuovaPartita(int& seme, int& valore, int& punteggio, int& valoreAsso); //funzione per avviare una nuova partita e gestire il gioco
 void caricaCarte(); //carica le 52 immagini delle carte
@@ -23,6 +26,8 @@ string disegnaContatore(int valore); //converte il punteggio in stringa
 bool gestisciClick(int x, int y, Image immagine, bool& premutoPrima); //gestisce il click della copertina o dei pulsanti
 int gestioneAsso(int punteggio, int valore); //controllo per il valore dell'asso in base al punteggio
 void riavvio(int& seme, int& valore, int& punteggio, int& valoreAsso); //se viene premuto il pulsante viene avviata una nuova partita
+int calcolaValore(int valore); //per non ripetere i controlli
+void distribuisciCarte(int semiGiocatore[], int valoriGiocatore[], int& punteggio, int& valoreAsso);
 
 void run()
 {
@@ -42,19 +47,9 @@ void nuovaPartita(int& seme, int& valore, int& punteggio, int& valoreAsso)
 	bool premutoPrimaCarta = false;    //variabili per controllare se è stata cliccata la copertina o un pulsante
 	bool premutoPrimaRiavvio = false;
 
-	if (valore == 0)                      //
-	{                                     //
-		valoreAsso = 11;                  //
-		punteggio += valoreAsso;          //
-	}                                     //
-	if (valore < 9)                       //    
-	{                                     //  gestione punteggio per la prima carta
-		punteggio += valore + 1;          //
-	}                                     //
-	else                                  //
-	{                                     //
-		punteggio += 10;                  //
-	}                                     //
+	distribuisciCarte(semiGiocatore, valoriGiocatore, punteggio, valoreAsso);
+	seme = semiGiocatore[1];
+	valore = valoriGiocatore[1];
 
 	caricaCopertina();                    //
 	caricaCarte();                        //  caricamento di tutte le immagini
@@ -62,7 +57,8 @@ void nuovaPartita(int& seme, int& valore, int& punteggio, int& valoreAsso)
 
 	DrawString(50, 50, disegnaContatore(punteggio).c_str(), "Comic Sans MS", 24, White);  //disegna punteggio //funzione c.str serve per trasformare in caratteri le stringhe
 	DrawImage(IMM2D_WIDTH - 250, IMM2D_HEIGHT / 2 - 75, copertina);                       //disegna il mazzo
-	DrawImage((IMM2D_WIDTH / 2) - 75, IMM2D_HEIGHT / 2, carte[indiceCarta(seme, valore)]); //disegna la carta generata
+	DrawImage((IMM2D_WIDTH / 2) - 75, IMM2D_HEIGHT / 2, carte[indiceCarta(semiGiocatore[0], valoriGiocatore[0])]); //disegna la prima carta generata
+	DrawImage((IMM2D_WIDTH / 2) - 200, IMM2D_HEIGHT / 2, carte[indiceCarta(semiGiocatore[1], valoriGiocatore[1])]); //disegna la seconda carta generata
 	DrawImage(50, 150, pulsanti); //disegna pulsanti
 
 	while (true)
@@ -95,9 +91,14 @@ void nuovaPartita(int& seme, int& valore, int& punteggio, int& valoreAsso)
 					punteggio += 10;                                   // le figure e il 10 valgono 10
 				}                                                      //
 
-				DrawImage((IMM2D_WIDTH / 2) - 25, IMM2D_HEIGHT / 2, carte[indiceCarta(seme, valore)]); //disegno la nuova carta
+				int larghezzaCarta = ImageWidth(carte[0]);
+				int x = (IMM2D_WIDTH / 2) - 200 - ((numeroCarte-1) * (larghezzaCarta-125));
+
+				DrawImage(x, IMM2D_HEIGHT / 2, carte[indiceCarta(seme, valore)]); //disegno la nuova carta
 				DrawRectangle(50, 50, 50, 50, Black); //cancello il vecchio punteggio
 				DrawString(50, 50, disegnaContatore(punteggio).c_str(), "Comic Sans MS", 24, White);  //disegno il nuovo contatore
+
+				numeroCarte++;
 			}
 			Wait(33);
 		}
@@ -202,25 +203,69 @@ void riavvio(int& seme, int& valore, int& punteggio, int& valoreAsso)
 	punteggio = 0;           //azzero il punteggio
 	valoreAsso = 0;          //azzero il valore dell'asso
 
-	if (valore == 0)             //
-	{                            //
-		valoreAsso = 11;         //
-		punteggio += valoreAsso; //
-	}                            //
-	else if (valore < 9)         // 
-	{                            //     calcolo del punteggio iniziale
-		punteggio += valore + 1; //
-	}                            //
-	else                         //
-	{                            //
-		punteggio += 10;         //
-	}                            //
+	distribuisciCarte(semiGiocatore, valoriGiocatore, punteggio, valoreAsso);
+
+	seme = semiGiocatore[1];
+	valore = valoriGiocatore[1];
 
 	Clear(); //cancello tutto lo schermo della partita precedente
 
 	DrawString(50, 50, disegnaContatore(punteggio).c_str(), "Comic Sans MS", 24, White); //disegno il nuovo contatore
 	DrawImage(IMM2D_WIDTH - 250, IMM2D_HEIGHT / 2 - 75, copertina); //ridisegno il mazzo
-	DrawImage((IMM2D_WIDTH / 2) - 75, IMM2D_HEIGHT / 2, carte[indiceCarta(seme, valore)]); //disegno la nuova prima carta
+	DrawImage((IMM2D_WIDTH / 2) - 75, IMM2D_HEIGHT / 2, carte[indiceCarta(semiGiocatore[0], valoriGiocatore[0])]); //disegna la prima carta generata
+	DrawImage((IMM2D_WIDTH / 2) - 200, IMM2D_HEIGHT / 2, carte[indiceCarta(semiGiocatore[1], valoriGiocatore[1])]); //disegna la seconda carta generata
 	DrawImage(50, 150, pulsanti); //ridisegno i pulsanti
+
+	numeroCarte = 2;
+}
+
+int calcolaValore(int valore)
+{
+	if (valore == 0)
+		return 11;
+
+	if (valore < 9)
+		return valore + 1;
+
+	return 10;
+}
+
+void distribuisciCarte(int semiGiocatore[], int valoriGiocatore[], int& punteggio, int& valoreAsso)
+{
+	punteggio = 0;
+	int assiUndici = 0;
+
+	for (int i = 0; i < 2; i++)
+	{
+		semiGiocatore[i] = rand() % 4;
+		valoriGiocatore[i] = rand() % 13;
+
+		if (valoriGiocatore[i] == 0)
+		{
+			punteggio += 11;
+			assiUndici++;
+		}
+		else
+		{
+			punteggio += calcolaValore(valoriGiocatore[i]);
+		}
+	}
+
+	// Se il punteggio supera 21, trasformo un Asso da 11 a 1
+	if (punteggio > 21 && assiUndici > 0)
+	{
+		punteggio -= 10;
+		assiUndici--;
+	}
+
+	if (assiUndici > 0)
+	{
+		valoreAsso = 11;
+	}
+	else
+	{
+		valoreAsso = 0;
+	}
+
 }
 
