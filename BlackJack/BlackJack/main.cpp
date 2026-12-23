@@ -13,99 +13,81 @@ Image carte[52];
 Image copertina;
 Image pulsanti;
 bool premutoPrima = false;
-int semiGiocatore[2];  // 0=prima carta & 1=seconda carta
-int valoriGiocatore[2]; //0=valore prima carta & 1=valore seconda carta
-int numeroCarte = 2;
+int semiGiocatore[52];  
+int valoriGiocatore[52]; 
+int numeroCarte = 0;
+int prossimaCarta = 0;
+int	mazzo[52];
 
-void nuovaPartita(int& seme, int& valore, int& punteggio, int& valoreAsso); //funzione per avviare una nuova partita e gestire il gioco
+void nuovaPartita(); //funzione per avviare una nuova partita e gestire il gioco
 void caricaCarte(); //carica le 52 immagini delle carte
 void caricaCopertina(); //carica l'immagine della copertina
 void caricaPulsanti(); //carica l'immagine dei pulsanti
 int indiceCarta(int seme, int valore); //serve a calcolare la posizione della carta all'interno del vettore carte
 string disegnaContatore(int valore); //converte il punteggio in stringa
 bool gestisciClick(int x, int y, Image immagine, bool& premutoPrima); //gestisce il click della copertina o dei pulsanti
-int gestioneAsso(int punteggio, int valore); //controllo per il valore dell'asso in base al punteggio
-void riavvio(int& seme, int& valore, int& punteggio, int& valoreAsso); //se viene premuto il pulsante viene avviata una nuova partita
+void riavvio(int& punteggio); //se viene premuto il pulsante viene avviata una nuova partita
 int calcolaValore(int valore); //per non ripetere i controlli
-void distribuisciCarte(int semiGiocatore[], int valoriGiocatore[], int& punteggio, int& valoreAsso);
+void distribuisciCarte(int semiGiocatore[], int valoriGiocatore[], int& numeroCarte, int& punteggio);
+void mescolaMazzo();
+bool pescaCarta(int semiGiocatore[], int valoriGiocatore[], int& numeroCarte);
+int calcolaPunteggio(int valoriGiocatore[], int numeroCarte);
+void disegnaPartita(int punteggio);
 
 void run()
 {
 	srand(time(NULL));
 
-	int seme = rand() % 4;
-	int valore = rand() % 13;
-	int punteggio = 0;
-	int valoreAsso = 0;
+	caricaCarte();
+	caricaCopertina();
+	caricaPulsanti();
 
-	nuovaPartita(seme, valore, punteggio, valoreAsso); //caricamento nuova partita
+	nuovaPartita();
 	
 }
 
-void nuovaPartita(int& seme, int& valore, int& punteggio, int& valoreAsso)
+void nuovaPartita()
 {
+	int punteggio = 0;
 	bool premutoPrimaCarta = false;    //variabili per controllare se è stata cliccata la copertina o un pulsante
 	bool premutoPrimaRiavvio = false;
 
-	distribuisciCarte(semiGiocatore, valoriGiocatore, punteggio, valoreAsso);
-	seme = semiGiocatore[1];
-	valore = valoriGiocatore[1];
+	mescolaMazzo();
 
-	caricaCopertina();                    //
-	caricaCarte();                        //  caricamento di tutte le immagini
-	caricaPulsanti();                     //
+	distribuisciCarte(semiGiocatore, valoriGiocatore, numeroCarte, punteggio);
 
-	DrawString(50, 50, disegnaContatore(punteggio).c_str(), "Comic Sans MS", 24, White);  //disegna punteggio //funzione c.str serve per trasformare in caratteri le stringhe
-	DrawImage(IMM2D_WIDTH - 250, IMM2D_HEIGHT / 2 - 75, copertina);                       //disegna il mazzo
-	DrawImage((IMM2D_WIDTH / 2) - 75, IMM2D_HEIGHT / 2, carte[indiceCarta(semiGiocatore[0], valoriGiocatore[0])]); //disegna la prima carta generata
-	DrawImage((IMM2D_WIDTH / 2) - 200, IMM2D_HEIGHT / 2, carte[indiceCarta(semiGiocatore[1], valoriGiocatore[1])]); //disegna la seconda carta generata
-	DrawImage(50, 150, pulsanti); //disegna pulsanti
+	disegnaPartita(punteggio);
 
 	while (true)
 	{
 		if (gestisciClick(50, 150, pulsanti, premutoPrimaRiavvio))  //controllo per vedere se è stato premuto il tasto riavvio
 		{
-			riavvio(seme, valore, punteggio, valoreAsso);          
+			riavvio(punteggio);          
 			Wait(150);
 		}
 
-		if (punteggio <= 21) 
+		if (punteggio < 21)
 		{
 			if (gestisciClick(IMM2D_WIDTH - 250, IMM2D_HEIGHT / 2 - 75, copertina, premutoPrimaCarta))
 			{
-				seme = rand() % 4;         //generazione seme della nuova carta
-				valore = rand() % 13;      //generazione valore della nuova carta
+				if (pescaCarta(semiGiocatore, valoriGiocatore, numeroCarte))
+				{
+					punteggio = calcolaPunteggio(valoriGiocatore, numeroCarte);
 
-				if (valore == 0)                                       //
-				{                                                      //
-					valoreAsso = gestioneAsso(punteggio, valore);      //  
-					punteggio += valoreAsso;                           //
-				}                                                      //
-																	   //
-				if (valore < 9 && valore !=0)                          // controllo per l'aumento del punteggio + gestione valore dell'asso
-				{                                                      //
-					punteggio += valore + 1;                           //
-				}                                                      //
-				else if(valore!=0)                                     //
-				{                                                      //
-					punteggio += 10;                                   // le figure e il 10 valgono 10
-				}                                                      //
+					int larghezzaCarta = ImageWidth(carte[0]);
+					int x = (IMM2D_WIDTH / 2) - 200 - ((numeroCarte - 1) * (larghezzaCarta - 125));
 
-				int larghezzaCarta = ImageWidth(carte[0]);
-				int x = (IMM2D_WIDTH / 2) - 200 - ((numeroCarte-1) * (larghezzaCarta-125));
-
-				DrawImage(x, IMM2D_HEIGHT / 2, carte[indiceCarta(seme, valore)]); //disegno la nuova carta
-				DrawRectangle(50, 50, 50, 50, Black); //cancello il vecchio punteggio
-				DrawString(50, 50, disegnaContatore(punteggio).c_str(), "Comic Sans MS", 24, White);  //disegno il nuovo contatore
-
-				numeroCarte++;
+					DrawImage(x, IMM2D_HEIGHT / 2, carte[indiceCarta(semiGiocatore[numeroCarte - 1], valoriGiocatore[numeroCarte - 1])]);
+					DrawRectangle(50, 50, 50, 50, Black); //cancello il vecchio punteggio
+					DrawString(50, 50, disegnaContatore(punteggio).c_str(), "Comic Sans MS", 24, White);  //disegno il nuovo contatore
+				}
 			}
-			Wait(33);
 		}
-		else
+		if (punteggio > 21)
 		{
-			DrawString(45, 100, "Hai perso!", "Comic Sans MS", 10, White); //se il punteggio è >21 allora hai perso!
+			DrawString(45, 100, "Hai perso!", "Comic Sans MS", 20, White);
 		}
+		Wait(33);
 	}
 }
 
@@ -181,42 +163,11 @@ bool gestisciClick(int x, int y, Image immagine, bool& premutoPrima)
 	return false;
 }
 
-int gestioneAsso(int punteggio, int valore)
+void riavvio(int& punteggio)
 {
-	int valoreAsso = 1; //valore iniziale dell'asso è 1
-
-	if (valore == 0) //controllo che la carta pescata è un asso
-	{
-		if (punteggio + 11 <= 21)  //se il punteggio non supera 21 allora l'asso vale 11
-		{
-			valoreAsso = 11;
-		}
-	}
-
-	return valoreAsso;  //altrimento vale 1
-}
-
-void riavvio(int& seme, int& valore, int& punteggio, int& valoreAsso)
-{
-	seme = rand() % 4;       // genero la nuova carta
-	valore = rand() % 13;    //
-	punteggio = 0;           //azzero il punteggio
-	valoreAsso = 0;          //azzero il valore dell'asso
-
-	distribuisciCarte(semiGiocatore, valoriGiocatore, punteggio, valoreAsso);
-
-	seme = semiGiocatore[1];
-	valore = valoriGiocatore[1];
-
-	Clear(); //cancello tutto lo schermo della partita precedente
-
-	DrawString(50, 50, disegnaContatore(punteggio).c_str(), "Comic Sans MS", 24, White); //disegno il nuovo contatore
-	DrawImage(IMM2D_WIDTH - 250, IMM2D_HEIGHT / 2 - 75, copertina); //ridisegno il mazzo
-	DrawImage((IMM2D_WIDTH / 2) - 75, IMM2D_HEIGHT / 2, carte[indiceCarta(semiGiocatore[0], valoriGiocatore[0])]); //disegna la prima carta generata
-	DrawImage((IMM2D_WIDTH / 2) - 200, IMM2D_HEIGHT / 2, carte[indiceCarta(semiGiocatore[1], valoriGiocatore[1])]); //disegna la seconda carta generata
-	DrawImage(50, 150, pulsanti); //ridisegno i pulsanti
-
-	numeroCarte = 2;
+	mescolaMazzo();
+	distribuisciCarte(semiGiocatore, valoriGiocatore, numeroCarte, punteggio);
+	disegnaPartita(punteggio);
 }
 
 int calcolaValore(int valore)
@@ -230,42 +181,92 @@ int calcolaValore(int valore)
 	return 10;
 }
 
-void distribuisciCarte(int semiGiocatore[], int valoriGiocatore[], int& punteggio, int& valoreAsso)
+void distribuisciCarte(int semiGiocatore[], int valoriGiocatore[], int& numeroCarte, int& punteggio)
 {
+	numeroCarte = 0;
 	punteggio = 0;
-	int assiUndici = 0;
 
 	for (int i = 0; i < 2; i++)
 	{
-		semiGiocatore[i] = rand() % 4;
-		valoriGiocatore[i] = rand() % 13;
+		pescaCarta(semiGiocatore, valoriGiocatore, numeroCarte);
+	}
+
+	punteggio = calcolaPunteggio(valoriGiocatore, numeroCarte);
+
+}
+
+void mescolaMazzo()
+{
+	for (int i = 0; i < 52; i++)
+	{
+		mazzo[i] = i;
+	}
+	for (int i = 51; i > 0; i--)
+	{
+		int j = rand() % (i + 1);
+
+		int temp = mazzo[i];
+		mazzo[i] = mazzo[j];
+		mazzo[j] = temp;
+	}
+
+	prossimaCarta = 0;
+}
+
+bool pescaCarta(int semiGiocatore[], int valoriGiocatore[], int& numeroCarte)
+{
+	if (prossimaCarta >= 52)
+	{
+		return false;
+	}
+
+	int carta = mazzo[prossimaCarta];
+	prossimaCarta++;
+	semiGiocatore[numeroCarte] = carta / 13;
+	valoriGiocatore[numeroCarte] = carta % 13;
+
+	numeroCarte++;
+
+	return true;
+}
+
+int calcolaPunteggio(int valoriGiocatore[], int numeroCarte)
+{
+	int punteggio = 0;
+	int numeroAssi = 0;
+
+	for (int i = 0; i < numeroCarte; i++)
+	{
+		punteggio += calcolaValore(valoriGiocatore[i]);
 
 		if (valoriGiocatore[i] == 0)
 		{
-			punteggio += 11;
-			assiUndici++;
-		}
-		else
-		{
-			punteggio += calcolaValore(valoriGiocatore[i]);
+			numeroAssi++;
 		}
 	}
-
-	// Se il punteggio supera 21, trasformo un Asso da 11 a 1
-	if (punteggio > 21 && assiUndici > 0)
+	while (punteggio > 21 && numeroAssi > 0)
 	{
 		punteggio -= 10;
-		assiUndici--;
+		numeroAssi--;
 	}
 
-	if (assiUndici > 0)
+	return punteggio;
+}
+
+void disegnaPartita(int punteggio)
+{
+	Clear();
+
+	DrawString(50, 50, disegnaContatore(punteggio).c_str(), "Comic Sans MS", 24, White);
+	DrawImage(IMM2D_WIDTH - 250, IMM2D_HEIGHT / 2 - 75, copertina);
+
+	for (int i = 0; i < numeroCarte; i++)
 	{
-		valoreAsso = 11;
-	}
-	else
-	{
-		valoreAsso = 0;
+		int larghezzaCarta = ImageWidth(carte[0]);
+		int x = (IMM2D_WIDTH / 2) - 200 - (i * (larghezzaCarta - 125));
+		DrawImage(x, IMM2D_HEIGHT / 2, carte[indiceCarta(semiGiocatore[i], valoriGiocatore[i])]);
 	}
 
+	DrawImage(50, 150, pulsanti);
 }
 
