@@ -12,27 +12,38 @@ string valori[13] = { "asso", "2", "3", "4", "5", "6", "7", "8", "9", "10", "jac
 Image carte[52];
 Image copertina;
 Image pulsanti;
+Image pulsanteStai;
 bool premutoPrima = false;
 int semiGiocatore[52];  
 int valoriGiocatore[52]; 
 int numeroCarte = 0;
 int prossimaCarta = 0;
 int	mazzo[52];
+bool partitaTerminata = false;
+int semiBanco[52];
+int valoriBanco[52];
+int numeroCarteBanco = 0;
+bool mostraCarteBanco = 0;
 
 void nuovaPartita(); //funzione per avviare una nuova partita e gestire il gioco
 void caricaCarte(); //carica le 52 immagini delle carte
 void caricaCopertina(); //carica l'immagine della copertina
 void caricaPulsanti(); //carica l'immagine dei pulsanti
+void caricaPulsanteStai();
 int indiceCarta(int seme, int valore); //serve a calcolare la posizione della carta all'interno del vettore carte
 string disegnaContatore(int valore); //converte il punteggio in stringa
 bool gestisciClick(int x, int y, Image immagine, bool& premutoPrima); //gestisce il click della copertina o dei pulsanti
-void riavvio(int& punteggio); //se viene premuto il pulsante viene avviata una nuova partita
+void riavvio(int& punteggio, int& punteggioBanco); //se viene premuto il pulsante viene avviata una nuova partita
 int calcolaValore(int valore); //per non ripetere i controlli
 void distribuisciCarte(int semiGiocatore[], int valoriGiocatore[], int& numeroCarte, int& punteggio);
 void mescolaMazzo();
 bool pescaCarta(int semiGiocatore[], int valoriGiocatore[], int& numeroCarte);
 int calcolaPunteggio(int valoriGiocatore[], int numeroCarte);
-void disegnaPartita(int punteggio);
+void disegnaPartita(int punteggio, int punteggioBanco);
+void distribuisciBanco();
+void disegnaBanco(int punteggioBanco);
+void turnoBanco();
+string determinaVincitore(int punteggioGiocatore, int punteggioBanco);
 
 void run()
 {
@@ -41,7 +52,7 @@ void run()
 	caricaCarte();
 	caricaCopertina();
 	caricaPulsanti();
-
+	caricaPulsanteStai();
 	nuovaPartita();
 	
 }
@@ -51,40 +62,73 @@ void nuovaPartita()
 	int punteggio = 0;
 	bool premutoPrimaCarta = false;    //variabili per controllare se è stata cliccata la copertina o un pulsante
 	bool premutoPrimaRiavvio = false;
+	bool premutoPrimaStai = false;
+	mostraCarteBanco = false;
+	partitaTerminata = false;
 
 	mescolaMazzo();
 
 	distribuisciCarte(semiGiocatore, valoriGiocatore, numeroCarte, punteggio);
+	distribuisciBanco();
 
-	disegnaPartita(punteggio);
+	int punteggioBanco = calcolaPunteggio(valoriBanco, numeroCarteBanco);
+	disegnaPartita(punteggio, punteggioBanco);
+
+	if (punteggio == 21)
+	{
+		partitaTerminata = true;
+		DrawString(45, IMM2D_HEIGHT / 2, "BlackJack!", "Comic Sans MS", 20, White);
+	}
 
 	while (true)
 	{
 		if (gestisciClick(50, 150, pulsanti, premutoPrimaRiavvio))  //controllo per vedere se è stato premuto il tasto riavvio
 		{
-			riavvio(punteggio);          
+			riavvio(punteggio, punteggioBanco);          
 			Wait(150);
 		}
 
-		if (punteggio < 21)
+		if (!partitaTerminata)
 		{
+			if (gestisciClick(50, 350, pulsanteStai, premutoPrimaStai))
+			{
+				partitaTerminata = true;
+				turnoBanco();
+				punteggioBanco = calcolaPunteggio(valoriBanco, numeroCarteBanco);
+				disegnaPartita(punteggio, punteggioBanco);
+				string risultato = determinaVincitore(punteggio, punteggioBanco);
+				DrawString(45, 100, risultato.c_str(), "Comic Sans MS", 20, White);
+			}
+
 			if (gestisciClick(IMM2D_WIDTH - 250, IMM2D_HEIGHT / 2 - 75, copertina, premutoPrimaCarta))
 			{
 				if (pescaCarta(semiGiocatore, valoriGiocatore, numeroCarte))
 				{
 					punteggio = calcolaPunteggio(valoriGiocatore, numeroCarte);
-
+					if (punteggio >= 21)
+					{
+						partitaTerminata = true;
+						if (punteggio == 21)
+						{
+							DrawString(45, 100, "Hai vinto!", "Comic Sans MS", 20, White);
+						}
+						else
+						{
+							DrawString(45, 100, "Hai perso!", "Comic Sans MS", 20, White);
+						}
+					}
 					int larghezzaCarta = ImageWidth(carte[0]);
 					int x = (IMM2D_WIDTH / 2) - 200 - ((numeroCarte - 1) * (larghezzaCarta - 125));
 
 					DrawImage(x, IMM2D_HEIGHT / 2, carte[indiceCarta(semiGiocatore[numeroCarte - 1], valoriGiocatore[numeroCarte - 1])]);
-					DrawRectangle(50, 50, 50, 50, Black); //cancello il vecchio punteggio
-					DrawString(50, 50, disegnaContatore(punteggio).c_str(), "Comic Sans MS", 24, White);  //disegno il nuovo contatore
+					DrawRectangle(IMM2D_WIDTH / 2, IMM2D_HEIGHT - 100, 55, 55, Black); //cancello il vecchio punteggio
+					DrawString(IMM2D_WIDTH/2, IMM2D_HEIGHT-100, disegnaContatore(punteggio).c_str(), "Comic Sans MS", 35, White);  //disegno il nuovo contatore
 				}
 			}
 		}
 		if (punteggio > 21)
 		{
+			partitaTerminata = true;
 			DrawString(45, 100, "Hai perso!", "Comic Sans MS", 20, White);
 		}
 		Wait(33);
@@ -120,6 +164,12 @@ void caricaPulsanti()
 {
 	string nome = "carte/tastoRiavvia.png";  //path del tasto riavvia
 	pulsanti = LoadImage(nome.c_str());      //carico l'immagine del pulsante
+}
+
+void caricaPulsanteStai()
+{
+	string nome = "carte/pulsanteStai.png";
+	pulsanteStai = LoadImage(nome.c_str());
 }
 
 int indiceCarta(int seme, int valore)
@@ -163,11 +213,23 @@ bool gestisciClick(int x, int y, Image immagine, bool& premutoPrima)
 	return false;
 }
 
-void riavvio(int& punteggio)
+void riavvio(int& punteggio, int& punteggioBanco)
 {
+	partitaTerminata = false;
+	mostraCarteBanco = false;
+
 	mescolaMazzo();
 	distribuisciCarte(semiGiocatore, valoriGiocatore, numeroCarte, punteggio);
-	disegnaPartita(punteggio);
+	distribuisciBanco();
+
+	punteggioBanco = calcolaPunteggio(valoriBanco, numeroCarteBanco);
+	disegnaPartita(punteggio, punteggioBanco);
+
+	if (punteggio == 21)
+	{
+		partitaTerminata = true;
+		DrawString(45, IMM2D_HEIGHT/2, "BlackJack!", "Comic Sans MS", 20, White);
+	}
 }
 
 int calcolaValore(int valore)
@@ -253,11 +315,12 @@ int calcolaPunteggio(int valoriGiocatore[], int numeroCarte)
 	return punteggio;
 }
 
-void disegnaPartita(int punteggio)
+void disegnaPartita(int punteggio, int punteggioBanco)
 {
 	Clear();
-
-	DrawString(50, 50, disegnaContatore(punteggio).c_str(), "Comic Sans MS", 24, White);
+	
+	DrawString(IMM2D_WIDTH / 2, 25, disegnaContatore(punteggioBanco).c_str(), "Comic Sans MS", 35, White);
+	DrawString(IMM2D_WIDTH/2, IMM2D_HEIGHT-100, disegnaContatore(punteggio).c_str(), "Comic Sans MS", 35, White);
 	DrawImage(IMM2D_WIDTH - 250, IMM2D_HEIGHT / 2 - 75, copertina);
 
 	for (int i = 0; i < numeroCarte; i++)
@@ -267,6 +330,74 @@ void disegnaPartita(int punteggio)
 		DrawImage(x, IMM2D_HEIGHT / 2, carte[indiceCarta(semiGiocatore[i], valoriGiocatore[i])]);
 	}
 
+	disegnaBanco(punteggioBanco);
 	DrawImage(50, 150, pulsanti);
+	DrawImage(50, 350, pulsanteStai);
 }
+
+void distribuisciBanco()
+{
+	numeroCarteBanco = 0;
+
+	for (int i = 0; i < 2; i++)
+	{
+		pescaCarta(semiBanco, valoriBanco, numeroCarteBanco);
+	}
+}
+
+void disegnaBanco(int punteggioBanco)
+{
+	int larghezzaCarta = ImageWidth(carte[0]);
+
+	for (int i = 0; i < numeroCarteBanco; i++)
+	{
+		int x = (IMM2D_WIDTH / 2) - 200 + (i * (larghezzaCarta - 125));
+
+		if (i == 1 && !mostraCarteBanco)
+		{
+			DrawImage(x, 150, copertina);
+		}
+		else
+		{
+			DrawString(IMM2D_WIDTH / 2, 25, disegnaContatore(punteggioBanco).c_str(), "Comic Sans MS", 35, White);
+			DrawImage(x, 150, carte[indiceCarta(semiBanco[i], valoriBanco[i])]);
+		}
+	}
+}
+
+void turnoBanco()
+{
+	mostraCarteBanco = true;
+
+	int punteggioBanco = calcolaPunteggio(valoriBanco, numeroCarteBanco);
+
+	while (punteggioBanco < 17)
+	{
+		if (!pescaCarta(semiBanco, valoriBanco, numeroCarteBanco))
+		{
+			break;
+		}
+
+		punteggioBanco = calcolaPunteggio(valoriBanco, numeroCarteBanco);
+	}
+}
+
+string determinaVincitore(int punteggioGiocatore, int punteggioBanco)
+{
+	if (punteggioBanco > 21)
+	{
+		return "Hai vinto!";
+	}
+	if (punteggioGiocatore > punteggioBanco)
+	{
+		return "Hai vinto!";
+	}
+	if (punteggioGiocatore < punteggioBanco)
+	{
+		return "Hai perso!";
+	}
+
+	return "Pareggio";
+}
+
 
