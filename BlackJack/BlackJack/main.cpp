@@ -24,6 +24,9 @@ int semiBanco[52];
 int valoriBanco[52];
 int numeroCarteBanco = 0;
 bool mostraCarteBanco = 0;
+int opacitaNero = 0;
+bool fadeInAttivo = false;
+string risultatoPartita = "";
 
 void nuovaPartita(); //funzione per avviare una nuova partita e gestire il gioco
 void caricaCarte(); //carica le 52 immagini delle carte
@@ -44,17 +47,20 @@ void distribuisciBanco();
 void disegnaBanco(int punteggioBanco);
 void turnoBanco();
 string determinaVincitore(int punteggioGiocatore, int punteggioBanco);
+void disegnaOscuramento();
+void disegnaRisultato();
 
 void run()
 {
 	srand(time(NULL));
-
+	
 	caricaCarte();
 	caricaCopertina();
 	caricaPulsanti();
 	caricaPulsanteStai();
+
 	nuovaPartita();
-	
+
 }
 
 void nuovaPartita()
@@ -65,6 +71,9 @@ void nuovaPartita()
 	bool premutoPrimaStai = false;
 	mostraCarteBanco = false;
 	partitaTerminata = false;
+	risultatoPartita = "";
+	opacitaNero = 0;
+	fadeInAttivo = false;
 
 	mescolaMazzo();
 
@@ -76,8 +85,9 @@ void nuovaPartita()
 
 	if (punteggio == 21)
 	{
+		fadeInAttivo = true;
 		partitaTerminata = true;
-		DrawString(45, IMM2D_HEIGHT / 2, "BlackJack!", "Comic Sans MS", 20, White);
+		risultatoPartita = "BLACK JACK!";
 	}
 
 	while (true)
@@ -110,26 +120,38 @@ void nuovaPartita()
 						partitaTerminata = true;
 						if (punteggio == 21)
 						{
-							DrawString(45, 100, "Hai vinto!", "Comic Sans MS", 20, White);
+							fadeInAttivo = true;
+							risultatoPartita = "HAI VINTO!";
 						}
 						else
 						{
-							DrawString(45, 100, "Hai perso!", "Comic Sans MS", 20, White);
+							fadeInAttivo = true;
+							risultatoPartita = "HAI PERSO!";
 						}
 					}
 					int larghezzaCarta = ImageWidth(carte[0]);
 					int x = (IMM2D_WIDTH / 2) - 200 - ((numeroCarte - 1) * (larghezzaCarta - 125));
 
 					DrawImage(x, IMM2D_HEIGHT / 2, carte[indiceCarta(semiGiocatore[numeroCarte - 1], valoriGiocatore[numeroCarte - 1])]);
-					DrawRectangle(IMM2D_WIDTH / 2, IMM2D_HEIGHT - 100, 55, 55, Black); //cancello il vecchio punteggio
+					DrawRectangle(IMM2D_WIDTH / 2, IMM2D_HEIGHT - 100, 55, 55, MakeColor(0, 77, 51)); //cancello il vecchio punteggio
 					DrawString(IMM2D_WIDTH/2, IMM2D_HEIGHT-100, disegnaContatore(punteggio).c_str(), "Comic Sans MS", 35, White);  //disegno il nuovo contatore
 				}
 			}
 		}
 		if (punteggio > 21)
 		{
+			fadeInAttivo = true;
 			partitaTerminata = true;
 			DrawString(45, 100, "Hai perso!", "Comic Sans MS", 20, White);
+		}
+		
+		if (fadeInAttivo && opacitaNero < 180)
+		{
+			opacitaNero += 3;
+			if (opacitaNero > 180)
+			{
+				opacitaNero = 180;
+			}
 		}
 		Wait(33);
 	}
@@ -215,6 +237,9 @@ bool gestisciClick(int x, int y, Image immagine, bool& premutoPrima)
 
 void riavvio(int& punteggio, int& punteggioBanco)
 {
+	risultatoPartita = "";
+	opacitaNero = 0;
+	fadeInAttivo = false;
 	partitaTerminata = false;
 	mostraCarteBanco = false;
 
@@ -317,7 +342,7 @@ int calcolaPunteggio(int valoriGiocatore[], int numeroCarte)
 
 void disegnaPartita(int punteggio, int punteggioBanco)
 {
-	Clear();
+	Clear(MakeColor(0, 77, 51));
 	
 	DrawString(IMM2D_WIDTH / 2, 25, disegnaContatore(punteggioBanco).c_str(), "Comic Sans MS", 35, White);
 	DrawString(IMM2D_WIDTH/2, IMM2D_HEIGHT-100, disegnaContatore(punteggio).c_str(), "Comic Sans MS", 35, White);
@@ -333,6 +358,9 @@ void disegnaPartita(int punteggio, int punteggioBanco)
 	disegnaBanco(punteggioBanco);
 	DrawImage(50, 150, pulsanti);
 	DrawImage(50, 350, pulsanteStai);
+
+	disegnaOscuramento();
+	disegnaRisultato();
 }
 
 void distribuisciBanco()
@@ -398,6 +426,22 @@ string determinaVincitore(int punteggioGiocatore, int punteggioBanco)
 	}
 
 	return "Pareggio";
+}
+
+void disegnaOscuramento()
+{
+	if (opacitaNero > 0)
+	{
+		DrawRectangle(0, 0, IMM2D_WIDTH, IMM2D_HEIGHT, MakeColor(0, 0, 0, opacitaNero));
+	}
+}
+
+void disegnaRisultato()
+{
+	if (risultatoPartita != "")
+	{
+		DrawString(IMM2D_WIDTH / 2 - 150, IMM2D_HEIGHT / 2 - 50, risultatoPartita.c_str(), "Comic Sans MS", 55, White);
+	}
 }
 
 
