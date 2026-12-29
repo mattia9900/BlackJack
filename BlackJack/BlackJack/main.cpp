@@ -105,9 +105,8 @@ void nuovaPartita()
 				partitaTerminata = true;
 				turnoBanco();
 				punteggioBanco = calcolaPunteggio(valoriBanco, numeroCarteBanco);
-				disegnaPartita(punteggio, punteggioBanco);
 				string risultato = determinaVincitore(punteggio, punteggioBanco);
-				DrawString(45, 100, risultato.c_str(), "Comic Sans MS", 20, White);
+				disegnaPartita(punteggio, punteggioBanco);
 			}
 
 			if (gestisciClick(IMM2D_WIDTH - 250, IMM2D_HEIGHT / 2 - 75, copertina, premutoPrimaCarta))
@@ -133,7 +132,7 @@ void nuovaPartita()
 					int x = (IMM2D_WIDTH / 2) - 200 - ((numeroCarte - 1) * (larghezzaCarta - 125));
 
 					DrawImage(x, IMM2D_HEIGHT / 2, carte[indiceCarta(semiGiocatore[numeroCarte - 1], valoriGiocatore[numeroCarte - 1])]);
-					DrawRectangle(IMM2D_WIDTH / 2, IMM2D_HEIGHT - 100, 55, 55, MakeColor(0, 77, 51)); //cancello il vecchio punteggio
+					DrawRectangle(IMM2D_WIDTH / 2, IMM2D_HEIGHT - 100, 65, 55, MakeColor(0, 77, 51)); //cancello il vecchio punteggio
 					DrawString(IMM2D_WIDTH/2, IMM2D_HEIGHT-100, disegnaContatore(punteggio).c_str(), "Comic Sans MS", 35, White);  //disegno il nuovo contatore
 				}
 			}
@@ -142,7 +141,7 @@ void nuovaPartita()
 		{
 			fadeInAttivo = true;
 			partitaTerminata = true;
-			DrawString(45, 100, "Hai perso!", "Comic Sans MS", 20, White);
+			risultatoPartita = "HAI PERSO!";
 		}
 		
 		if (fadeInAttivo && opacitaNero < 180)
@@ -152,6 +151,8 @@ void nuovaPartita()
 			{
 				opacitaNero = 180;
 			}
+
+			disegnaPartita(punteggio, punteggioBanco);
 		}
 		Wait(33);
 	}
@@ -253,7 +254,7 @@ void riavvio(int& punteggio, int& punteggioBanco)
 	if (punteggio == 21)
 	{
 		partitaTerminata = true;
-		DrawString(45, IMM2D_HEIGHT/2, "BlackJack!", "Comic Sans MS", 20, White);
+		risultatoPartita = "Black Jack!";
 	}
 }
 
@@ -414,18 +415,22 @@ string determinaVincitore(int punteggioGiocatore, int punteggioBanco)
 {
 	if (punteggioBanco > 21)
 	{
-		return "Hai vinto!";
+		risultatoPartita = "HAI VINTO!";
 	}
 	if (punteggioGiocatore > punteggioBanco)
 	{
-		return "Hai vinto!";
+		risultatoPartita = "HAI VINTO!";
 	}
 	if (punteggioGiocatore < punteggioBanco)
 	{
-		return "Hai perso!";
+		risultatoPartita = "HAI PERSO!";
+	}
+	else
+	{
+		risultatoPartita = "PAREGGIO";
 	}
 
-	return "Pareggio";
+	return risultatoPartita;
 }
 
 void disegnaOscuramento()
