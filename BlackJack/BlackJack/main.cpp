@@ -59,6 +59,8 @@ void run()
 	caricaPulsanti();
 	caricaPulsanteStai();
 
+	UseDoubleBuffering(true);
+
 	nuovaPartita();
 
 }
@@ -82,20 +84,25 @@ void nuovaPartita()
 
 	int punteggioBanco = calcolaPunteggio(valoriBanco, numeroCarteBanco);
 	disegnaPartita(punteggio, punteggioBanco);
+	Present();
 
 	if (punteggio == 21)
 	{
-		fadeInAttivo = true;
 		partitaTerminata = true;
 		risultatoPartita = "BLACK JACK!";
+		fadeInAttivo = true;
 	}
 
 	while (true)
 	{
 		if (gestisciClick(50, 150, pulsanti, premutoPrimaRiavvio))  //controllo per vedere se è stato premuto il tasto riavvio
 		{
-			riavvio(punteggio, punteggioBanco);          
-			Wait(150);
+			if (partitaTerminata)
+			{
+				riavvio(punteggio, punteggioBanco);
+				Present();
+				Wait(150);
+			}
 		}
 
 		if (!partitaTerminata)
@@ -103,10 +110,13 @@ void nuovaPartita()
 			if (gestisciClick(50, 350, pulsanteStai, premutoPrimaStai))
 			{
 				partitaTerminata = true;
+				mostraCarteBanco = true;
 				turnoBanco();
 				punteggioBanco = calcolaPunteggio(valoriBanco, numeroCarteBanco);
 				string risultato = determinaVincitore(punteggio, punteggioBanco);
+				fadeInAttivo = true;
 				disegnaPartita(punteggio, punteggioBanco);
+				Present();
 			}
 
 			if (gestisciClick(IMM2D_WIDTH - 250, IMM2D_HEIGHT / 2 - 75, copertina, premutoPrimaCarta))
@@ -134,6 +144,7 @@ void nuovaPartita()
 					DrawImage(x, IMM2D_HEIGHT / 2, carte[indiceCarta(semiGiocatore[numeroCarte - 1], valoriGiocatore[numeroCarte - 1])]);
 					DrawRectangle(IMM2D_WIDTH / 2, IMM2D_HEIGHT - 100, 65, 55, MakeColor(0, 77, 51)); //cancello il vecchio punteggio
 					DrawString(IMM2D_WIDTH/2, IMM2D_HEIGHT-100, disegnaContatore(punteggio).c_str(), "Comic Sans MS", 35, White);  //disegno il nuovo contatore
+					Present();
 				}
 			}
 		}
@@ -144,15 +155,17 @@ void nuovaPartita()
 			risultatoPartita = "HAI PERSO!";
 		}
 		
-		if (fadeInAttivo && opacitaNero < 180)
+		if (fadeInAttivo && opacitaNero<180)
 		{
-			opacitaNero += 3;
-			if (opacitaNero > 180)
-			{
-				opacitaNero = 180;
-			}
+				opacitaNero += 3;
+
+				if (opacitaNero > 180)
+				{
+					opacitaNero = 180;
+				}
 
 			disegnaPartita(punteggio, punteggioBanco);
+			Present();
 		}
 		Wait(33);
 	}
@@ -345,7 +358,10 @@ void disegnaPartita(int punteggio, int punteggioBanco)
 {
 	Clear(MakeColor(0, 77, 51));
 	
-	DrawString(IMM2D_WIDTH / 2, 25, disegnaContatore(punteggioBanco).c_str(), "Comic Sans MS", 35, White);
+	if (mostraCarteBanco)
+	{
+		DrawString(IMM2D_WIDTH / 2, 25, disegnaContatore(punteggioBanco).c_str(), "Comic Sans MS", 35, White);
+	}
 	DrawString(IMM2D_WIDTH/2, IMM2D_HEIGHT-100, disegnaContatore(punteggio).c_str(), "Comic Sans MS", 35, White);
 	DrawImage(IMM2D_WIDTH - 250, IMM2D_HEIGHT / 2 - 75, copertina);
 
@@ -388,7 +404,6 @@ void disegnaBanco(int punteggioBanco)
 		}
 		else
 		{
-			DrawString(IMM2D_WIDTH / 2, 25, disegnaContatore(punteggioBanco).c_str(), "Comic Sans MS", 35, White);
 			DrawImage(x, 150, carte[indiceCarta(semiBanco[i], valoriBanco[i])]);
 		}
 	}
@@ -413,23 +428,26 @@ void turnoBanco()
 
 string determinaVincitore(int punteggioGiocatore, int punteggioBanco)
 {
-	if (punteggioBanco > 21)
+	if (punteggioGiocatore > 21)
+	{
+		risultatoPartita = "HAI PERSO!";
+	}
+	else if (punteggioBanco>21)
 	{
 		risultatoPartita = "HAI VINTO!";
 	}
-	if (punteggioGiocatore > punteggioBanco)
+	else if (punteggioGiocatore>punteggioBanco)
 	{
 		risultatoPartita = "HAI VINTO!";
 	}
-	if (punteggioGiocatore < punteggioBanco)
+	else if(punteggioGiocatore<punteggioBanco)
 	{
 		risultatoPartita = "HAI PERSO!";
 	}
 	else
 	{
-		risultatoPartita = "PAREGGIO";
+		risultatoPartita = "PAREGGIO!";
 	}
-
 	return risultatoPartita;
 }
 
