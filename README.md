@@ -12,12 +12,12 @@ Attualmente sono implementate le seguenti funzionalità di base:
 - **Pesca di un'altra carta (Hit)**: generazione e aggiunta di una nuova carta durante il turno.
 - **Sistema di punteggio**: calcolo, aggiornamento/aumento del punteggio e controlli sui valori (es. superamento del 21 / bust o condizioni di soglia).
 - ***Blackjack* naturale
-- **Gestione completa del turno del banco (dealer)
-- **Azione di *Stand* (stare)
-- **reset rapido del round
-  
+- Gestione completa del turno del banco (dealer)
+- Azione di *Stand* (stare)
+- reset rapido del round
+- Schermata di fine partita
+    
 ## Prossimi sviluppi (TODO)
 
 - [ ] *Double Down* o *Split*
-- [ ] Schermata di fine partita
 - [ ] Gestione fiches e scommesse
