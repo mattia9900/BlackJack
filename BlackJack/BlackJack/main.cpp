@@ -28,6 +28,33 @@ int opacitaNero = 0;
 bool fadeInAttivo = false;
 string risultatoPartita = "";
 
+int xMazzo = IMM2D_WIDTH - 250;
+int yMazzo = IMM2D_HEIGHT / 2 - 150;
+
+int xRiavvia = 10;
+int yRiavvia = 30;
+
+int xStai = 10;
+int yStai = 400;
+
+int xContatoreGiocatore = IMM2D_WIDTH / 2;
+int yContatoreGiocatore = IMM2D_HEIGHT - 100;
+
+int xContatoreBanco = IMM2D_WIDTH / 2;
+int yContatoreBanco = 25;
+
+int xCarteGiocatore = IMM2D_WIDTH / 2-50;
+int yCarteGiocatore = IMM2D_HEIGHT / 2 + 150;
+
+int xCarteBanco = IMM2D_WIDTH / 2 - 110;
+int yCarteBanco = 125;
+
+int sovrapposizioneCarte = 125;
+
+int xRisultato = IMM2D_WIDTH / 2 - 150;
+int yRisultato = IMM2D_HEIGHT / 2 - 50;
+
+
 void nuovaPartita(); //funzione per avviare una nuova partita e gestire il gioco
 void caricaCarte(); //carica le 52 immagini delle carte
 void caricaCopertina(); //carica l'immagine della copertina
@@ -95,7 +122,7 @@ void nuovaPartita()
 
 	while (true)
 	{
-		if (gestisciClick(50, 150, pulsanti, premutoPrimaRiavvio))  //controllo per vedere se è stato premuto il tasto riavvio
+		if (gestisciClick(xRiavvia, yRiavvia, pulsanti, premutoPrimaRiavvio))  //controllo per vedere se è stato premuto il tasto riavvio
 		{
 			if (partitaTerminata)
 			{
@@ -107,7 +134,7 @@ void nuovaPartita()
 
 		if (!partitaTerminata)
 		{
-			if (gestisciClick(50, 350, pulsanteStai, premutoPrimaStai))
+			if (gestisciClick(xStai, yStai, pulsanteStai, premutoPrimaStai))
 			{
 				partitaTerminata = true;
 				mostraCarteBanco = true;
@@ -119,7 +146,7 @@ void nuovaPartita()
 				Present();
 			}
 
-			if (gestisciClick(IMM2D_WIDTH - 250, IMM2D_HEIGHT / 2 - 75, copertina, premutoPrimaCarta))
+			if (gestisciClick(xMazzo, yMazzo, copertina, premutoPrimaCarta))
 			{
 				if (pescaCarta(semiGiocatore, valoriGiocatore, numeroCarte))
 				{
@@ -139,11 +166,11 @@ void nuovaPartita()
 						}
 					}
 					int larghezzaCarta = ImageWidth(carte[0]);
-					int x = (IMM2D_WIDTH / 2) - 200 - ((numeroCarte - 1) * (larghezzaCarta - 125));
+					int x = xCarteGiocatore-((numeroCarte - 1) * (larghezzaCarta - sovrapposizioneCarte));
 
-					DrawImage(x, IMM2D_HEIGHT / 2, carte[indiceCarta(semiGiocatore[numeroCarte - 1], valoriGiocatore[numeroCarte - 1])]);
-					DrawRectangle(IMM2D_WIDTH / 2, IMM2D_HEIGHT - 100, 65, 55, MakeColor(0, 77, 51)); //cancello il vecchio punteggio
-					DrawString(IMM2D_WIDTH/2, IMM2D_HEIGHT-100, disegnaContatore(punteggio).c_str(), "Comic Sans MS", 35, White);  //disegno il nuovo contatore
+					DrawImage(x, yCarteGiocatore, carte[indiceCarta(semiGiocatore[numeroCarte - 1], valoriGiocatore[numeroCarte - 1])]);
+					DrawRectangle(xContatoreGiocatore, yContatoreGiocatore, 65, 55, MakeColor(0, 77, 51)); //cancello il vecchio punteggio
+					DrawString(xContatoreGiocatore, yContatoreGiocatore, disegnaContatore(punteggio).c_str(), "Comic Sans MS", 35, White);  //disegno il nuovo contatore
 					Present();
 				}
 			}
@@ -360,21 +387,21 @@ void disegnaPartita(int punteggio, int punteggioBanco)
 	
 	if (mostraCarteBanco)
 	{
-		DrawString(IMM2D_WIDTH / 2, 25, disegnaContatore(punteggioBanco).c_str(), "Comic Sans MS", 35, White);
+		DrawString(xContatoreBanco, yContatoreBanco, disegnaContatore(punteggioBanco).c_str(), "Comic Sans MS", 35, White);
 	}
-	DrawString(IMM2D_WIDTH/2, IMM2D_HEIGHT-100, disegnaContatore(punteggio).c_str(), "Comic Sans MS", 35, White);
-	DrawImage(IMM2D_WIDTH - 250, IMM2D_HEIGHT / 2 - 75, copertina);
+	DrawString(xContatoreGiocatore, yContatoreGiocatore, disegnaContatore(punteggio).c_str(), "Comic Sans MS", 35, White);
+	DrawImage(xMazzo, yMazzo, copertina);
 
 	for (int i = 0; i < numeroCarte; i++)
 	{
 		int larghezzaCarta = ImageWidth(carte[0]);
-		int x = (IMM2D_WIDTH / 2) - 200 - (i * (larghezzaCarta - 125));
-		DrawImage(x, IMM2D_HEIGHT / 2, carte[indiceCarta(semiGiocatore[i], valoriGiocatore[i])]);
+		int x = xCarteGiocatore - (i * (larghezzaCarta - sovrapposizioneCarte));
+		DrawImage(x, yCarteGiocatore, carte[indiceCarta(semiGiocatore[i], valoriGiocatore[i])]);
 	}
 
 	disegnaBanco(punteggioBanco);
-	DrawImage(50, 150, pulsanti);
-	DrawImage(50, 350, pulsanteStai);
+	DrawImage(xRiavvia, yRiavvia, pulsanti);
+	DrawImage(xStai, yStai, pulsanteStai);
 
 	disegnaOscuramento();
 	disegnaRisultato();
@@ -396,15 +423,15 @@ void disegnaBanco(int punteggioBanco)
 
 	for (int i = 0; i < numeroCarteBanco; i++)
 	{
-		int x = (IMM2D_WIDTH / 2) - 200 + (i * (larghezzaCarta - 125));
+		int x = xCarteBanco + (i * (larghezzaCarta - sovrapposizioneCarte));
 
 		if (i == 1 && !mostraCarteBanco)
 		{
-			DrawImage(x, 150, copertina);
+			DrawImage(x, yCarteBanco, copertina);
 		}
 		else
 		{
-			DrawImage(x, 150, carte[indiceCarta(semiBanco[i], valoriBanco[i])]);
+			DrawImage(x, yCarteBanco, carte[indiceCarta(semiBanco[i], valoriBanco[i])]);
 		}
 	}
 }
@@ -463,7 +490,7 @@ void disegnaRisultato()
 {
 	if (risultatoPartita != "")
 	{
-		DrawString(IMM2D_WIDTH / 2 - 150, IMM2D_HEIGHT / 2 - 50, risultatoPartita.c_str(), "Comic Sans MS", 55, White);
+		DrawString(xRisultato, yRisultato, risultatoPartita.c_str(), "Comic Sans MS", 55, White);
 	}
 }
 
